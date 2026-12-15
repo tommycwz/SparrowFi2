@@ -79,7 +79,7 @@
           @for (a of liquidAccounts(); track a.kind + a.id) {
             <div class="account-card card asset-card">
               <div class="acc-header">
-                <span class="acc-dot" [style.background]="a.color"></span>
+                <span class="acc-dot" [style.background]="a.color || 'var(--border)'"></span>
                 <span class="acc-name">{{ a.name }}</span>
               </div>
               <div class="acc-balance" [class.negative]="a.balance < 0">{{ money(a.balance) }}</div>
@@ -93,7 +93,7 @@
           @for (a of cardAccounts(); track a.kind + a.id) {
             <div class="account-card card liab-card">
               <div class="acc-header">
-                <span class="acc-dot" [style.background]="a.color"></span>
+                <span class="acc-dot" [style.background]="a.color || 'var(--border)'"></span>
                 <span class="acc-name">{{ a.name }}</span>
               </div>
               <div class="acc-balance" [class.negative]="a.balance < 0">{{ money(a.balance) }}</div>

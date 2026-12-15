@@ -593,6 +593,18 @@ describe('DashboardPage', () => {
 
       expect(page.investmentBreakdown().bars.length).toBe(1);
     });
+
+    it('hides investments completed before this month, but keeps those completed this month', () => {
+      const [bank] = state.state()!.banks;
+      for (const name of ['Done Long Ago', 'Done This Month']) {
+        state.addInvestment({ name, toAccountId: bank.id, toAccountType: 'bank', amount: 500, date: '2020-01-01' });
+      }
+      const [oldInv, recentInv] = state.state()!.investments;
+      state.completeInvestment(oldInv.id, '2020-06-01', 600);
+      state.completeInvestment(recentInv.id, TODAY, 600);
+
+      expect(page.investmentBreakdown().bars.map((b) => b.name)).toEqual(['Done This Month']);
+    });
   });
 
   describe('assetAllocation', () => {
@@ -839,7 +851,7 @@ describe('DashboardPage', () => {
       let el = fixture.nativeElement as HTMLElement;
       const headings = Array.from(el.querySelectorAll('.section-head h2')).map((h) => h.textContent?.trim());
       expect(headings).toContain('Investments');
-      expect(el.textContent).toContain('No investments recorded yet.');
+      expect(el.textContent).toContain('No active investments, and none completed this month.');
 
       const [bank] = state.state()!.banks;
       state.addInvestment({

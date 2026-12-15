@@ -277,9 +277,8 @@
   /* Keep every value on the same baseline even when one label (e.g.
      "Pending Recurring") wraps to two lines: the label grows, the value
      stays pinned to the bottom of the cell. */
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  align-content: space-between;
   /* Not `overflow: hidden` - `.stat-value` already clips its own text with
      an ellipsis, and a hidden overflow here would also clip the info-tip
      popover nested inside `.stat-label`, which needs to escape this cell's
@@ -716,6 +715,7 @@
   flex-direction: column;
   gap: 0.4rem;
   border-left: 3px solid transparent;
+  min-width: 0;
 }
 
 .account-card.asset-card {
@@ -733,18 +733,11 @@
   min-width: 0;
 }
 
-.account-card {
-  min-width: 0;
-}
-
 .acc-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   flex-shrink: 0;
-  /* Fallback for accounts with no colour set, so their name still lines
-     up with the others instead of shifting left. */
-  background: var(--border);
 }
 
 .acc-name {
@@ -763,8 +756,6 @@
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
-  font-variant-numeric: tabular-nums;
 }
 
 .acc-balance.negative {
