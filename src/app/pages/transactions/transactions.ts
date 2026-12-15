@@ -4,6 +4,7 @@ import { StateService } from '../../core/state.service';
 import { formatMoney } from '../../core/currency.util';
 import { AccountType, CURRENCIES, TRANSACTION_TYPE_LABELS, Transaction, TransactionType } from '../../core/models';
 import { formatAmountNumber, formatDateBadge, formatTimeBadge, monthKeyOf } from '../../core/format.util';
+import { evaluateAmount, isAmountExpression } from '../../core/math-expr.util';
 import { IconComponent } from '../../shared/icon';
 import { ModalComponent } from '../../shared/modal';
 import { ColorSelectComponent } from '../../shared/color-select';
@@ -510,9 +511,27 @@ export class TransactionsPage {
     this.form.update((f) => ({ ...f, accountType, accountId: '' }));
   }
 
+  /** Amount fields accept formulas like "5.4+6.3"; on blur, replace the formula with its result. */
+  resolveFormAmount(): void {
+    const value = evaluateAmount(this.form().amount);
+    if (!isNaN(value)) this.form.update((f) => ({ ...f, amount: String(value) }));
+  }
+
+  resolveBatchAmount(index: number): void {
+    const value = evaluateAmount(this.batchRows()[index]?.amount);
+    if (!isNaN(value)) this.updateBatchCell(index, 'amount', String(value));
+  }
+
+  /** Live preview of a formula's result, shown under the amount field. */
+  amountPreview(raw: string): string | null {
+    if (!isAmountExpression(raw)) return null;
+    const value = evaluateAmount(raw);
+    return isNaN(value) ? 'Invalid formula' : '= ' + this.money(value);
+  }
+
   save(): void {
     const f = this.form();
-    const amount = parseFloat(f.amount);
+    const amount = evaluateAmount(f.amount);
     if (!f.date || isNaN(amount) || amount <= 0) return;
     const time = f.autoCaptureTime ? currentTimeString() : f.time || undefined;
     const payload: Omit<Transaction, 'id'> = {
@@ -604,7 +623,7 @@ export class TransactionsPage {
     this.batchRows().map((row) => {
       if (isBlankBatchRow(row)) return { row, blank: true };
       if (!row.date.trim()) return { row, blank: false, error: 'Date is required.' };
-      const amount = parseFloat(row.amount);
+      const amount = evaluateAmount(row.amount);
       if (isNaN(amount) || amount <= 0) return { row, blank: false, error: 'Amount must be a positive number.' };
       const payload: Omit<Transaction, 'id'> = {
         date: row.date,
@@ -707,7 +726,7 @@ export class TransactionsPage {
         return match ? { ...row, categoryId: match.id } : row;
       }
       case 'amount': {
-        const amount = parseFloat(raw.replace(/,/g, ''));
+        const amount = evaluateAmount(raw);
         return isNaN(amount) ? row : { ...row, amount: String(amount) };
       }
       case 'notes':

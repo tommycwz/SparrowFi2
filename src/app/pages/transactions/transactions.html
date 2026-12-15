@@ -201,12 +201,17 @@
       <label>
         Amount
         <input
-          type="number"
-          min="0"
-          step="0.01"
+          type="text"
+          inputmode="decimal"
+          placeholder="e.g. 12.50 or 5.4+6.3"
           [ngModel]="form().amount"
           (ngModelChange)="form.update((f) => ({ ...f, amount: $event }))"
+          (blur)="resolveFormAmount()"
+          (keydown.enter)="resolveFormAmount()"
         />
+        @if (amountPreview(form().amount); as preview) {
+          <small class="amount-preview">{{ preview }}</small>
+        }
       </label>
 
       <label>
@@ -403,12 +408,13 @@
             </select>
 
             <input
-              type="number"
-              min="0"
-              step="0.01"
+              type="text"
+              inputmode="decimal"
               placeholder="0.00"
+              title="You can type a formula, e.g. 5.4+6.3"
               [ngModel]="row.amount"
               (ngModelChange)="updateBatchCell(i, 'amount', $event)"
+              (blur)="resolveBatchAmount(i)"
               (paste)="onBatchPaste($event, i, 'amount')"
             />
 

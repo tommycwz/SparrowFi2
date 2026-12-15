@@ -821,12 +821,16 @@ export class DashboardPage {
     return { total, items };
   });
 
-  /** Every investment, principal as the neutral base segment plus whatever
-   * it gained (green, stacked on top) or lost (red, stacked on top) once
-   * completed. A still-active investment is just the base segment, since
-   * there's nothing to show yet. */
+  /** Active (incomplete) investments, plus those completed this month -
+   * older completed ones are left to the Investments page. Principal is the
+   * neutral base segment plus whatever it gained (green, stacked on top) or
+   * lost (red, stacked on top) once completed. A still-active investment is
+   * just the base segment, since there's nothing to show yet. */
   readonly investmentBreakdown = computed<{ bars: InvestmentBar[]; max: number }>(() => {
-    const investments = [...(this.state.state()?.investments ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+    const monthKey = monthKeyOf();
+    const investments = (this.state.state()?.investments ?? [])
+      .filter((inv) => inv.status !== 'completed' || (inv.completionDate ?? '').startsWith(monthKey))
+      .sort((a, b) => b.date.localeCompare(a.date));
     const bars: InvestmentBar[] = investments.map((inv) => {
       const gain = investmentGainValue(inv);
       const loss = investmentLossValue(inv);

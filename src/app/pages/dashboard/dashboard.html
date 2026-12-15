@@ -59,6 +59,51 @@
     </div>
   </section>
 
+  <!-- ================= Zone 5: Accounts ================= -->
+  <section>
+    <div class="section-head">
+      <h2>Accounts</h2>
+      <a routerLink="/accounts" class="muted link">Manage</a>
+    </div>
+
+    @if (state.accountBalances().length === 0) {
+      <div class="empty-state card">
+        <sf-icon name="wallet" [size]="28" />
+        <p>No accounts yet. Add a bank, wallet or card to start tracking balances.</p>
+        <a routerLink="/accounts" class="btn btn-primary">Add an Account</a>
+      </div>
+    } @else {
+      @if (liquidAccounts().length > 0) {
+        <span class="acct-group-label muted">Assets</span>
+        <div class="account-grid">
+          @for (a of liquidAccounts(); track a.kind + a.id) {
+            <div class="account-card card asset-card">
+              <div class="acc-header">
+                <span class="acc-dot" [style.background]="a.color"></span>
+                <span class="acc-name">{{ a.name }}</span>
+              </div>
+              <div class="acc-balance" [class.negative]="a.balance < 0">{{ money(a.balance) }}</div>
+            </div>
+          }
+        </div>
+      }
+      @if (cardAccounts().length > 0) {
+        <span class="acct-group-label muted">Liabilities</span>
+        <div class="account-grid">
+          @for (a of cardAccounts(); track a.kind + a.id) {
+            <div class="account-card card liab-card">
+              <div class="acc-header">
+                <span class="acc-dot" [style.background]="a.color"></span>
+                <span class="acc-name">{{ a.name }}</span>
+              </div>
+              <div class="acc-balance" [class.negative]="a.balance < 0">{{ money(a.balance) }}</div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </section>
+
   <section>
     <div class="section-head">
       <h2>Monthly</h2>
@@ -464,7 +509,7 @@
       <h2
         >Investments<sf-info-tip
           label="Investments"
-          text="Every investment, principal as the neutral base segment plus whatever it gained (green, stacked on top) or lost (red) once completed."
+          text="Active investments, plus any completed this month. Principal is the neutral base segment plus whatever it gained (green, stacked on top) or lost (red) once completed."
           align="end"
       /></h2>
       <div class="cash-flow-legend">
@@ -477,7 +522,7 @@
     @if (investmentBreakdown().bars.length === 0) {
       <div class="empty-state card">
         <sf-icon name="trending-up" [size]="28" />
-        <p>No investments recorded yet.</p>
+        <p>No active investments, and none completed this month.</p>
       </div>
     } @else {
       <div class="card investment-chart-card">
@@ -508,51 +553,6 @@
           }
         </div>
       </div>
-    }
-  </section>
-
-  <!-- ================= Zone 5: Accounts ================= -->
-  <section>
-    <div class="section-head">
-      <h2>Accounts</h2>
-      <a routerLink="/accounts" class="muted link">Manage</a>
-    </div>
-
-    @if (state.accountBalances().length === 0) {
-      <div class="empty-state card">
-        <sf-icon name="wallet" [size]="28" />
-        <p>No accounts yet. Add a bank, wallet or card to start tracking balances.</p>
-        <a routerLink="/accounts" class="btn btn-primary">Add an Account</a>
-      </div>
-    } @else {
-      @if (liquidAccounts().length > 0) {
-        <span class="acct-group-label muted">Assets</span>
-        <div class="account-grid">
-          @for (a of liquidAccounts(); track a.kind + a.id) {
-            <div class="account-card card asset-card">
-              <div class="acc-header">
-                <span class="acc-dot" [style.background]="a.color"></span>
-                <span class="acc-name">{{ a.name }}</span>
-              </div>
-              <div class="acc-balance" [class.negative]="a.balance < 0">{{ money(a.balance) }}</div>
-            </div>
-          }
-        </div>
-      }
-      @if (cardAccounts().length > 0) {
-        <span class="acct-group-label muted">Liabilities</span>
-        <div class="account-grid">
-          @for (a of cardAccounts(); track a.kind + a.id) {
-            <div class="account-card card liab-card">
-              <div class="acc-header">
-                <span class="acc-dot" [style.background]="a.color"></span>
-                <span class="acc-name">{{ a.name }}</span>
-              </div>
-              <div class="acc-balance" [class.negative]="a.balance < 0">{{ money(a.balance) }}</div>
-            </div>
-          }
-        </div>
-      }
     }
   </section>
 

@@ -600,3 +600,11 @@
     justify-content: center;
   }
 }
+
+// Live result of a formula typed into the amount field (e.g. "5.4+6.3").
+.amount-preview {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted, #888);
+}
